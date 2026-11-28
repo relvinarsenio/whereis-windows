@@ -5,14 +5,14 @@ body:
   - type: markdown
     attributes:
       value: |
-        I'm keeping this project focused on bug fixes, compatibility,
-        and light maintenance. Use this form for suggestions that fit
-        that scope. Please report bugs or regressions through Bug Report.
+        I'd like to suggest a small change related to the project's current scope:
+        bug fixes, Windows compatibility, or light maintenance. I'll use the Bug
+        Report form for bugs or regressions.
 
   - type: dropdown
     id: area
     attributes:
-      label: Area
+      label: Area I'd like to improve
       description: Which part of the project does my suggestion relate to?
       options:
         - Search behavior
@@ -28,31 +28,31 @@ body:
   - type: textarea
     id: problem
     attributes:
-      label: Problem or motivation
-      description: What limitation or problem am I trying to address?
+      label: Problem I've run into
+      description: The limitation I've encountered and why it matters.
       placeholder: |
-        Describe the issue or limitation I'm running into.
+        Describe the issue or limitation I've run into.
     validations:
       required: true
 
   - type: textarea
     id: proposed-change
     attributes:
-      label: Proposed change
-      description: What change am I suggesting?
+      label: Change I'd like to make
+      description: How I think this could be improved.
       placeholder: |
-        Describe the improvement I'm proposing.
+        Describe the improvement I'm suggesting.
     validations:
       required: true
 
   - type: textarea
     id: impact
     attributes:
-      label: Impact and compatibility
-      description: Could this change affect existing behavior, Windows compatibility, or the build?
+      label: Impact I expect
+      description: Any effect I expect this change to have on existing behavior, Windows compatibility, or the build.
 
   - type: textarea
     id: additional-context
     attributes:
-      label: Additional context
-      description: Do I have examples, references, or other details that might help explain the suggestion?
+      label: Other details I can share
+      description: Any examples or references I can provide to explain my suggestion.
