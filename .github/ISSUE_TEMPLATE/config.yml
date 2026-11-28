@@ -1,0 +1,6 @@
+blank_issues_enabled: false
+
+contact_links:
+  - name: Documentation
+    url: https://github.com/relvinarsenio/whereis-windows#readme
+    about: Read the README for usage, search behavior, known limitations, and build instructions.
