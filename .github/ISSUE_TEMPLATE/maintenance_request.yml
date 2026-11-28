@@ -1,0 +1,58 @@
+name: Maintenance / Improvement
+description: Suggest a small improvement or maintenance change.
+title: "[Maintenance]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        I'm keeping this project focused on bug fixes, compatibility,
+        and light maintenance. Use this form for suggestions that fit
+        that scope. Please report bugs or regressions through Bug Report.
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      description: Which part of the project does my suggestion relate to?
+      options:
+        - Search behavior
+        - Windows compatibility
+        - Build and toolchain
+        - Testing
+        - Documentation
+        - Release and packaging
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or motivation
+      description: What limitation or problem am I trying to address?
+      placeholder: |
+        Describe the issue or limitation I'm running into.
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposed-change
+    attributes:
+      label: Proposed change
+      description: What change am I suggesting?
+      placeholder: |
+        Describe the improvement I'm proposing.
+    validations:
+      required: true
+
+  - type: textarea
+    id: impact
+    attributes:
+      label: Impact and compatibility
+      description: Could this change affect existing behavior, Windows compatibility, or the build?
+
+  - type: textarea
+    id: additional-context
+    attributes:
+      label: Additional context
+      description: Do I have examples, references, or other details that might help explain the suggestion?
