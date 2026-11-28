@@ -5,22 +5,22 @@ body:
   - type: markdown
     attributes:
       value: |
-        I recommend checking the README's **Differences and limitations** section
-        before reporting an issue. `whereis` searches the filesystem and does not
-        resolve PowerShell aliases, functions, or cmdlets.
+        I've checked the README's **Differences and limitations** section. I understand
+        that `whereis` searches the filesystem and doesn't resolve PowerShell aliases,
+        functions, or cmdlets.
 
   - type: input
     id: version
     attributes:
-      label: whereis version
-      description: The release tag or commit SHA I'm using.
+      label: Version I'm using
+      description: The release tag or commit SHA for the copy I'm running.
       placeholder: "e.g. v1.0.0 or a commit SHA"
 
   - type: input
     id: windows-version
     attributes:
-      label: Windows version
-      description: Which Windows version, build, and architecture am I using?
+      label: My Windows environment
+      description: The Windows version, build, and architecture I'm running.
       placeholder: "e.g. Windows 11 24H2, Build 26100, x64"
     validations:
       required: true
@@ -28,8 +28,8 @@ body:
   - type: dropdown
     id: installation
     attributes:
-      label: Installation method
-      description: How did I install whereis?
+      label: How I installed whereis
+      description: The way I installed the copy I'm using.
       options:
         - Downloaded release binary
         - Built from source
@@ -40,8 +40,8 @@ body:
   - type: dropdown
     id: shell
     attributes:
-      label: Shell
-      description: Which shell am I running the command from?
+      label: Shell I'm using
+      description: The shell I ran the command from.
       options:
         - PowerShell
         - Command Prompt
@@ -51,8 +51,8 @@ body:
   - type: textarea
     id: command
     attributes:
-      label: Command
-      description: What command did I run?
+      label: Command I ran
+      description: The complete command and arguments I used.
       placeholder: |
         .\whereis.exe -b -a python cmake
       render: shell
@@ -62,35 +62,32 @@ body:
   - type: textarea
     id: reproduction
     attributes:
-      label: Steps to reproduce
-      description: What steps did I follow to reproduce the issue?
+      label: Steps I followed
+      description: What I did before the issue occurred.
       placeholder: |
-        1. Run the following command...
-        2. Observe the output...
+        1. I ran the following command...
+        2. I got the output shown below...
     validations:
       required: true
 
   - type: textarea
     id: expected
     attributes:
-      label: Expected behavior
-      description: What did I expect to happen?
+      label: What I expected
+      description: The behavior I expected from the command.
     validations:
       required: true
 
   - type: textarea
     id: actual
     attributes:
-      label: Actual behavior
-      description: What happened instead? Include the output or error message.
+      label: What happened instead
+      description: The output or error I got.
     validations:
       required: true
 
   - type: textarea
     id: additional-context
     attributes:
-      label: Additional context
-      description: |
-        Is there anything else that might help reproduce the issue?
-        Include relevant environment variables or search directories.
-        I will redact usernames or sensitive paths before sharing them.
+      label: Other details I can share
+      description: Any environment variables or search directories that might help explain the issue. I'll remove usernames or sensitive paths before posting.
