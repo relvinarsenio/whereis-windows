@@ -1,0 +1,96 @@
+name: Bug Report
+description: Report a bug or unexpected behavior.
+title: "[Bug]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        I recommend checking the README's **Differences and limitations** section
+        before reporting an issue. `whereis` searches the filesystem and does not
+        resolve PowerShell aliases, functions, or cmdlets.
+
+  - type: input
+    id: version
+    attributes:
+      label: whereis version
+      description: The release tag or commit SHA I'm using.
+      placeholder: "e.g. v1.0.0 or a commit SHA"
+
+  - type: input
+    id: windows-version
+    attributes:
+      label: Windows version
+      description: Which Windows version, build, and architecture am I using?
+      placeholder: "e.g. Windows 11 24H2, Build 26100, x64"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: installation
+    attributes:
+      label: Installation method
+      description: How did I install whereis?
+      options:
+        - Downloaded release binary
+        - Built from source
+        - Other
+    validations:
+      required: true
+
+  - type: dropdown
+    id: shell
+    attributes:
+      label: Shell
+      description: Which shell am I running the command from?
+      options:
+        - PowerShell
+        - Command Prompt
+        - Git Bash / MSYS2
+        - Other
+
+  - type: textarea
+    id: command
+    attributes:
+      label: Command
+      description: What command did I run?
+      placeholder: |
+        .\whereis.exe -b -a python cmake
+      render: shell
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      description: What steps did I follow to reproduce the issue?
+      placeholder: |
+        1. Run the following command...
+        2. Observe the output...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      description: What did I expect to happen?
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+      description: What happened instead? Include the output or error message.
+    validations:
+      required: true
+
+  - type: textarea
+    id: additional-context
+    attributes:
+      label: Additional context
+      description: |
+        Is there anything else that might help reproduce the issue?
+        Include relevant environment variables or search directories.
+        I will redact usernames or sensitive paths before sharing them.
