@@ -410,18 +410,27 @@ static_assert(all_letters_unique(), "an option letter is used twice");
 using ArgumentIterator = std::span<const std::wstring_view>::iterator;
 
 void take_remaining_as_queries(Options& options, ArgumentIterator& argument, ArgumentIterator end) {
-    for (; argument != end; ++argument) {
-        options.queries.emplace_back(*argument);
+    const auto remaining_queries { std::ranges::subrange(argument, end) };
+
+    for (const auto& query : remaining_queries) {
+        options.queries.emplace_back(query);
     }
+
+    argument = remaining_queries.end();
 }
 
 [[nodiscard]] std::expected<void, std::wstring> read_directory_list(
     const DirectorySpec& spec, Options& options, ArgumentIterator& argument, ArgumentIterator end) {
     DirectorySet parsed;
 
-    for (; argument != end && !ends_directory_list(*argument); ++argument) {
-        parsed.add_list(*argument);
+    const auto directory_end { std::ranges::find_if(std::ranges::subrange(argument, end), ends_directory_list) };
+    const auto directory_range { std::ranges::subrange(argument, directory_end) };
+
+    for (const auto& directory : directory_range) {
+        parsed.add_list(directory);
     }
+
+    argument = directory_range.end();
 
     if (parsed.empty()) {
         return std::unexpected(L"Option -" + std::wstring(1, spec.letter)
@@ -523,6 +532,15 @@ void add_windows_directory(DirectorySet& target, WindowsDirectoryGetter getter) 
     return normalize_path((fs::path { *root } / std::wstring { suffix }).native());
 }
 
+void add_existing_directories(
+    DirectorySet& directories, const fs::path& base, std::span<const std::wstring_view> relative_paths) {
+    if (base.empty()) { return; }
+
+    for (const auto relative_path : relative_paths) {
+        directories.add_existing(base / relative_path);
+    }
+}
+
 void configure_binary_directories(Options& options) {
     if (options.custom_binary_dirs) { return; }
 
@@ -537,6 +555,14 @@ void configure_binary_directories(Options& options) {
 void configure_manual_directories(Options& options) {
     if (options.custom_manual_dirs) { return; }
 
+    constexpr std::array path_manual_paths {
+        std::wstring_view { L"share\\man" },
+        std::wstring_view { L"usr\\share\\man" },
+        std::wstring_view { L"..\\usr\\share\\man" },
+    };
+    constexpr std::array root_manual_paths { std::wstring_view { L"usr\\share\\man" } };
+    constexpr std::array git_manual_paths { std::wstring_view { L"Git\\usr\\share\\man" } };
+
     DirectorySet directories;
     add_environment_directories(directories, L"MANPATH");
 
@@ -546,20 +572,19 @@ void configure_manual_directories(Options& options) {
 
         for (const auto& path : path_directories.values()) {
             if (!equal_ordinal(path.filename().native(), L"bin")) { continue; }
-            directories.add_existing(path.parent_path() / L"share" / L"man");
-            directories.add_existing(path.parent_path() / L"usr" / L"share" / L"man");
-            directories.add_existing(path.parent_path().parent_path() / L"usr" / L"share" / L"man");
+            add_existing_directories(directories, path.parent_path(), path_manual_paths);
         }
 
         for (const auto variable : { std::wstring_view { L"MSYS2_ROOT" }, std::wstring_view { L"CYGWIN_ROOT" },
                  std::wstring_view { L"GIT_INSTALL_ROOT" } }) {
-            if (const auto root { environment_value(variable) }) {
-                directories.add_existing(fs::path { *root } / L"usr" / L"share" / L"man");
-            }
+            const auto root { fs::path { environment_value(variable).value_or(std::wstring {}) } };
+            add_existing_directories(directories, root, root_manual_paths);
         }
 
-        directories.add_existing(program_files_path(L"ProgramFiles", L"Git\\usr\\share\\man"));
-        directories.add_existing(program_files_path(L"ProgramFiles(x86)", L"Git\\usr\\share\\man"));
+        for (const auto variable :
+            { std::wstring_view { L"ProgramFiles" }, std::wstring_view { L"ProgramFiles(x86)" } }) {
+            directories.add_existing(program_files_path(variable, git_manual_paths.front()));
+        }
     }
 
     options.manual_dirs.assign(directories.values().begin(), directories.values().end());
@@ -568,29 +593,32 @@ void configure_manual_directories(Options& options) {
 void configure_source_directories(Options& options) {
     if (options.custom_source_dirs) { return; }
 
+    constexpr std::array vcpkg_paths { std::wstring_view { L"ports" } };
+    constexpr std::array home_source_paths {
+        std::wstring_view { L"source" },
+        std::wstring_view { L"source\\repos" },
+        std::wstring_view { L"src" },
+        std::wstring_view { L"Documents\\source" },
+        std::wstring_view { L"Documents\\GitHub" },
+        std::wstring_view { L"Documents\\Visual Studio 2022\\Projects" },
+        std::wstring_view { L"Documents\\Visual Studio 2026\\Projects" },
+    };
+    constexpr std::array system_source_paths {
+        std::wstring_view { L"src" },
+        std::wstring_view { L"source" },
+    };
+
     DirectorySet directories;
     add_environment_directories(directories, L"SRCPATH");
     add_environment_directories(directories, L"PORTSDIR");
 
-    if (const auto vcpkg { environment_value(L"VCPKG_ROOT") }) {
-        directories.add_existing(fs::path { *vcpkg } / L"ports");
-    }
+    const auto vcpkg_root { fs::path { environment_value(L"VCPKG_ROOT").value_or(std::wstring {}) } };
+    const auto profile { fs::path { environment_value(L"USERPROFILE").value_or(std::wstring {}) } };
+    const auto system_drive { fs::path { environment_value(L"SystemDrive").value_or(std::wstring {}) } };
 
-    if (const auto profile { environment_value(L"USERPROFILE") }) {
-        const fs::path home { *profile };
-        directories.add_existing(home / L"source");
-        directories.add_existing(home / L"source" / L"repos");
-        directories.add_existing(home / L"src");
-        directories.add_existing(home / L"Documents" / L"source");
-        directories.add_existing(home / L"Documents" / L"GitHub");
-        directories.add_existing(home / L"Documents" / L"Visual Studio 2022" / L"Projects");
-        directories.add_existing(home / L"Documents" / L"Visual Studio 2026" / L"Projects");
-    }
-
-    if (const auto system_drive { environment_value(L"SystemDrive") }) {
-        directories.add_existing(fs::path { *system_drive } / L"src");
-        directories.add_existing(fs::path { *system_drive } / L"source");
-    }
+    add_existing_directories(directories, vcpkg_root, vcpkg_paths);
+    add_existing_directories(directories, profile, home_source_paths);
+    add_existing_directories(directories, system_drive, system_source_paths);
 
     options.source_dirs.assign(directories.values().begin(), directories.values().end());
 }
@@ -916,10 +944,11 @@ private:
 
     static void search_tree(const fs::path& root, std::wstring_view name, bool all, std::vector<fs::path>& matches) {
         std::error_code error;
-        for (auto current { fs::recursive_directory_iterator {
-                 root, fs::directory_options::skip_permission_denied, error } },
-            end { fs::recursive_directory_iterator {} };
-            !error && current != end; current.increment(error)) {
+        auto current { fs::recursive_directory_iterator {
+            root, fs::directory_options::skip_permission_denied, error } };
+        const fs::recursive_directory_iterator end {};
+
+        for (; !error && current != end; current.increment(error)) {
             const auto& entry_path { current->path() };
             std::error_code type_error;
             const bool directory { current->is_directory(type_error) };
